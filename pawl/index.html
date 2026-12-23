@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pawl, bicycle repair. What’s wrong with it?</title>
+<meta name="description" content="Tell Pawl what your bike is doing. See the part that causes it, the price to put it right, and take the job ticket with you.">
+<meta name="theme-color" content="#dfe2dd">
+<link rel="icon" href="../favicon-pawl.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/src/pawl/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="haze" aria-hidden="true"></div>
+<header class="bar">
+  <a class="mark" href="#top">Pawl</a>
+  <a class="tab live" href="#ticket"><span id="count">Your ticket is empty</span></a>
+</header>
+
+<main id="main">
+  <section class="ask" id="top" data-beat="ask">
+    <div class="q">
+      <h1 id="title">What’s wrong with it?</h1>
+      <p id="why" aria-live="polite">Pick a fault. We’ll show you the part and the price.</p>
+      <div class="acts" id="act" hidden><button class="btn" type="button" id="add">Add to ticket</button><button class="lnk" type="button" id="back">Whole bike</button></div>
+    </div>
+    <ul class="signs" aria-label="What the bike is doing">
+      <li>It squeals. Brake pads, $28</li>
+      <li>It skips. New chain, $38</li>
+      <li>It wobbles. Wheel trued, $32</li>
+      <li>It clunks. Bottom bracket, $55</li>
+      <li>It went flat. New tube, $16</li>
+      <li>It steers rough. Headset bearings, $45</li>
+    </ul>
+  </section>
+
+  <section class="tall" data-beat="chain">
+    <div class="pin foot">
+      <h2>A $38 chain saves a $160 drivetrain.</h2>
+      <p>Chains stretch as they wear. Past half a percent, the links climb the teeth and grind every cog to match. We gauge yours free, while you wait.</p>
+    </div>
+  </section>
+
+  <section class="tall strip" data-beat="strip">
+    <div class="pin foot">
+      <h2>The full strip-down.</h2>
+      <p><span id="pieces">Every piece</span> off, cleaned, checked and put back. Two days, $240, and it rides like the week you bought it.</p>
+      <button class="btn live" type="button" id="addfull">Add to ticket</button>
+    </div>
+  </section>
+
+  <section class="desk" id="ticket" data-beat="ticket">
+    <form class="slip" aria-label="Job ticket">
+      <h2>Your ticket</h2>
+      <ul id="jobs"></ul>
+      <p class="none" id="none">Nothing on it yet. Pick a fault above, or bring the bike in and we’ll find it.</p>
+      <p class="sum live"><span>Total</span><output id="sum">$0</output></p>
+      <fieldset class="days live"><legend>Drop it off on</legend></fieldset>
+      <div class="acts"><button class="btn live" type="button" id="print">Print the ticket</button><a class="lnk" href="tel:+15550177">Call 555-0177</a></div>
+    </form>
+    <footer><p>Pawl Bicycle Repair, 9 Canal Yard. Tuesday to Saturday, 8 to 6. Tickets are priced here and settled when you collect.</p><p>A demonstration site by Cerium. The shop, number, address and prices are made up.</p></footer>
+  </section>
+</main>
+<script type="module" src="/src/pawl/main.js"></script>
+</body>
+</html>
