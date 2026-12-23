@@ -63,7 +63,6 @@ function lay(o, q, u, v) {
   o.traverse((m) => { if (!m.isMesh) return; const a = m.geometry.attributes.position, x = inv.clone().multiply(m.matrixWorld); for (let i = 0; i < a.count; i += 3) b.expandByPoint(t.fromBufferAttribute(a, i).applyMatrix4(x).applyQuaternion(q)); });
   const c = b.getCenter(new V3()); return new V3(u - c.x, K.FLOOR - b.min.y + 0.004, -v - c.z);
 }
-let pieces = 0;
 async function build() {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}models/bike.glb`);
   for (const o of [...g.scene.children]) { P[o.name] = o; o.removeFromParent(); o.traverse((m) => { if (m.isMesh) { m.material = M[m.material.name] || M.steel; m.castShadow = m.receiveShadow = true; } }); }
@@ -72,7 +71,6 @@ async function build() {
   mkInst('spoke', 'spoke', 64); mkInst('nipple', 'nipple', 64); mkInst('lout', 'link_out', LINKS / 2); mkInst('lin', 'link_in', LINKS / 2); mkInst('ball', 'ball', 40); mkInst('bolt', 'bolt', 24);
   const c = []; for (let i = 0; i <= 260; i++) { const a = i / 260 * Math.PI * 2 * 4.2; c.push(new V3(Math.cos(a) * (0.52 + 0.035 * Math.sin(i * 0.09)), K.FLOOR + 0.03 + 0.045 * (i / 65 % 4) * 0.6, Math.sin(a) * (0.52 + 0.03 * Math.cos(i * 0.07)))); }
   P.coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 500, 0.026, 8), M.black); P.coil.position.set(K.COIL[0], 0, -K.COIL[1]); P.coil.castShadow = P.coil.receiveShadow = true; root.add(P.coil);
-  pieces = ORDER.length + 64 * 2 + LINKS + 40 + 24 + 3; $('#pieces').textContent = `All ${pieces} pieces`;
 }
 
 /* pose the machine: everything below is a function of a handful of numbers */
@@ -130,9 +128,9 @@ function arrange(k) {
 
 /* what the bike is doing */
 const SIGNS = [
-  { id: 'brakes', say: 'It squeals', part: 'Brakes', job: 'Brake pads, fitted and set up', cost: 28, why: 'Glazed pads, or pads meeting the rim crooked. New pair, toed in so they bite quietly.', at: [4.62, 3.45, 0.2], view: { az: 2.28, el: 0.13, dist: 11.5 }, run: 2.4, act: (t, e) => { S.front = -9 * (t - t * t / 5.4) * 0.62; S.buzz = Math.sin(t * 95) * 0.022 * e; } },
+  { id: 'brakes', say: 'It squeals', part: 'Brakes', job: 'Brake pads, fitted and set up', cost: 28, why: 'Glazed pads, or pads meeting the rim or disc crooked. New pair, lined up so they bite quietly.', at: [4.62, 3.45, 0.2], view: { az: 2.28, el: 0.13, dist: 11.5 }, run: 2.4, act: (t, e) => { S.front = -9 * (t - t * t / 5.4) * 0.62; S.buzz = Math.sin(t * 95) * 0.022 * e; } },
   { id: 'chain', say: 'It skips', part: 'Chain', job: 'New chain', cost: 38, why: 'A worn chain rides up the teeth and drops. Caught early, the chain is all you need.', at: [-3.7, 0.25, 0.4], view: { az: 0.34, el: 0.12, dist: 11, sx: 0.2 }, run: 3.2, act: (t, e) => { const k = (t * 1.25) % 1, hop = Math.exp(-((k - 0.8) ** 2) * 260); S.off = 5.2 * smoother(0, 3.2, t) - 0.12 * hop * e; S.lift = hop * 0.13 * e; } },
-  { id: 'wheel', say: 'It wobbles', part: 'Wheel', job: 'Wheel trued by hand', cost: 32, why: 'Loose spokes let the rim wander into the brakes. We bring it straight, spoke by spoke.', at: [5.9, 0.8, 0], view: { az: 1.22, el: 0.10, dist: 19 }, run: 4, act: (t, e) => { S.front = -16 * (1 - Math.exp(-t * 0.8)); S.tilt = 0.045 * smooth(0, 0.4, t) * (1 - smooth(2.4, 3.9, t)); } },
+  { id: 'wheel', say: 'It wobbles', part: 'Wheel', job: 'Wheel trued by hand', cost: 32, why: 'Loose spokes let the rim wander side to side. We bring it straight, spoke by spoke.', at: [5.9, 0.8, 0], view: { az: 1.22, el: 0.10, dist: 19 }, run: 4, act: (t, e) => { S.front = -16 * (1 - Math.exp(-t * 0.8)); S.tilt = 0.045 * smooth(0, 0.4, t) * (1 - smooth(2.4, 3.9, t)); } },
   { id: 'bb', say: 'It clunks', part: 'Bottom bracket', job: 'Bottom bracket, supplied and fitted', cost: 55, why: 'There’s play in the bearing your cranks turn on. It only gets worse, and louder.', at: [0.1, -0.1, 0.4], view: { az: 0.5, el: 0.17, dist: 12, sx: 0.2 }, run: 3, act: (t, e) => { S.off = 4 * smoother(0, 3, t); S.rock = 0.055 * Math.sign(Math.sin(t * 5)) * smooth(0, 0.12, Math.abs(Math.sin(t * 5))) * e; } },
   { id: 'tube', say: 'It went flat', part: 'Inner tube', job: 'Puncture, new tube', cost: 16, why: 'Usually glass, sometimes the rim tape. We find out which before the new tube goes in.', at: [5.9, -2.1, 0.1], view: { az: 2.62, el: 0.065, dist: 11 }, run: 1.6, act: (t) => { flat.value = smoother(0, 1.5, t); } },
   { id: 'headset', say: 'It steers rough', part: 'Headset', job: 'Headset bearings, cleaned and packed', cost: 45, why: 'Dry or pitted bearings in the steering. Turning the bars should feel like nothing at all.', at: [4.05, 5.1, 0], view: { az: 2.18, el: 0.24, dist: 12 }, run: 3, act: (t, e) => { const a = Math.sin(t * 2.1) * 0.34, st = 0.075; S.steer = mix(Math.round(a / st) * st, a, 0.25) * e; } },
