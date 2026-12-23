@@ -136,7 +136,10 @@ const SIGNS = [
   { id: 'bb', say: 'It clunks', part: 'Bottom bracket', job: 'Bottom bracket, supplied and fitted', cost: 55, why: 'There’s play in the bearing your cranks turn on. It only gets worse, and louder.', at: [0.1, -0.1, 0.4], view: { az: 0.5, el: 0.17, dist: 12, sx: 0.2 }, run: 3, act: (t, e) => { S.off = 4 * smoother(0, 3, t); S.rock = 0.055 * Math.sign(Math.sin(t * 5)) * smooth(0, 0.12, Math.abs(Math.sin(t * 5))) * e; } },
   { id: 'tube', say: 'It went flat', part: 'Inner tube', job: 'Puncture, new tube', cost: 16, why: 'Usually glass, sometimes the rim tape. We find out which before the new tube goes in.', at: [5.9, -2.1, 0.1], view: { az: 2.62, el: 0.065, dist: 11 }, run: 1.6, act: (t) => { flat.value = smoother(0, 1.5, t); } },
   { id: 'headset', say: 'It steers rough', part: 'Headset', job: 'Headset bearings, cleaned and packed', cost: 45, why: 'Dry or pitted bearings in the steering. Turning the bars should feel like nothing at all.', at: [4.05, 5.1, 0], view: { az: 2.18, el: 0.24, dist: 12 }, run: 3, act: (t, e) => { const a = Math.sin(t * 2.1) * 0.34, st = 0.075; S.steer = mix(Math.round(a / st) * st, a, 0.25) * e; } },
+  // the customer's own words: nowhere to point, nothing to act out and no price, so the bike just stands there
+  { id: 'tell', say: 'You tell us', part: 'Diagnosis first', job: 'Diagnosis first, price once we’ve seen it', why: 'Price once we’ve seen it.' },
 ];
+const TELL = SIGNS.find((s) => s.id === 'tell');
 const FULL = { id: 'full', job: 'Full strip-down', cost: 240 };
 let sel = -1, clock = 1e3; const cur = { at: [0, 0, 0], az: 0, el: 0, dist: 1, fov: 26, sx: 0, sy: 0, lens: 0, focus: 0 };
 
@@ -151,10 +154,16 @@ function frame() {
     { at: [0.86, 2.0, 0], az: 0.42, el: 0.11, dist: mix(fit(27.2, 15.5), fit(18.6, 10), k), fov: 26, sx: mix(-0.155, 0, k), sy: mix(-0.06, 0.27, k), lens: 0.12, key: [-0.42, 1, 0.55], cover: [0.9, 1.6, 0, 11.5] },
   ];
 }
-frame(); stage.onresize = () => { frame(); aim(1); };
+frame(); stage.onresize = () => { frame(); clearing(); aim(1); };
 const goal = { v: null };
-function want() { const h0 = list[0]; if (sel < 0) return h0; const s = SIGNS[sel], k = tallK; return { ...h0, at: s.at, az: s.view.az, el: s.view.el, dist: s.view.dist * mix(1, 1.75, k) * Math.max(1, 1.45 / Math.max(stage.aspect, 1)) ** (1 - k), sx: mix(s.view.sx ?? 0.17, 0, k), sy: mix(-0.01, -0.025, k), lens: 0.09, cover: [s.at[0], s.at[1], 0, s.view.dist * 0.62] }; }
-function aim(f) { const w = want(); for (const q of ['az', 'el', 'fov', 'sx', 'sy', 'lens']) cur[q] = mix(cur[q], w[q] ?? 0, f); cur.dist = Math.exp(mix(Math.log(cur.dist), Math.log(w.dist), f)); for (let i = 0; i < 3; i++) cur.at[i] = mix(cur.at[i], w.at[i], f); cur.key = w.key; cur.cover = (cur.cover || w.cover).map((v, i) => mix(v, w.cover[i], f)); const e = Math.abs(cur.az - w.az) + Math.abs(cur.at[0] - w.at[0]) + Math.abs(cur.dist - w.dist) * 0.1; return e > 2e-3; }
+// on a phone the field takes the bike's usual spot, so the bike rests in what is left between the buttons and the list
+let room = null;
+function clearing() {
+  room = null; if (SIGNS[sel] !== TELL || !tallK) return; const top = $('#act').getBoundingClientRect().bottom + scrollY, low = $('.signs').getBoundingClientRect().top + scrollY;
+  room = { sy: 0.4915 - (top + low) / 2 / stage.h, far: Math.max(1, 0.556 * stage.w / Math.max(low - top - 32, 96)) };
+}
+function want() { const h0 = list[0]; if (sel < 0) return h0; const s = SIGNS[sel], k = tallK; if (s === TELL) return room ? { ...h0, sy: mix(h0.sy, room.sy, k), dist: h0.dist * mix(1, room.far, k) } : h0; return { ...h0, at: s.at, az: s.view.az, el: s.view.el, dist: s.view.dist * mix(1, 1.75, k) * Math.max(1, 1.45 / Math.max(stage.aspect, 1)) ** (1 - k), sx: mix(s.view.sx ?? 0.17, 0, k), sy: mix(-0.01, -0.025, k), lens: 0.09, cover: [s.at[0], s.at[1], 0, s.view.dist * 0.62] }; }
+function aim(f) { const w = want(); for (const q of ['az', 'el', 'fov', 'sx', 'sy', 'lens']) cur[q] = mix(cur[q], w[q] ?? 0, f); cur.dist = Math.exp(mix(Math.log(cur.dist), Math.log(w.dist), f)); for (let i = 0; i < 3; i++) cur.at[i] = mix(cur.at[i], w.at[i], f); cur.key = w.key; cur.cover = (cur.cover || w.cover).map((v, i) => mix(v, w.cover[i], f)); const e = Math.abs(cur.az - w.az) + Math.abs(cur.at[0] - w.at[0]) + Math.abs(cur.dist - w.dist) * 0.1 + Math.abs(cur.sy - w.sy) * 10; return e > 2e-3; }
 aim(1);
 
 const haze = $('.haze'), track = new Track(), cc = new V3(); let ang = { x: 0, y: 0 };
@@ -163,12 +172,12 @@ function tick(dt) {
   let moved = track.step(dt); const t = track.t, u = track.u, p = stage.pointer;
   if (aim(REDUCED || CAPTURE ? 1 : 1 - Math.exp(-dt * 3.4))) moved = true;
   const l2 = [cur, list[1], list[2], list[3]]; poseAt(l2, t, stage.pose);
-  haze.style.opacity = sel >= 0 ? 1 - smooth(0.05, 0.5, t) : 0;
+  haze.style.opacity = SIGNS[sel]?.at ? 1 - smooth(0.05, 0.5, t) : 0;
   const calm = 1 - smooth(1.3, 1.8, t) * (1 - smooth(2.2, 2.7, t)); stage.pose.az += p.x * 0.07 * calm; stage.pose.el = Math.min(stage.pose.el - p.y * 0.025 * calm, 1.5695);
   if (p.x !== ang.x || p.y !== ang.y) { ang = { x: p.x, y: p.y }; moved = true; }
   // resting state first, then whatever the chosen fault is doing, then the scroll
   const keep = { off: S.off, gear: S.gear }; Object.assign(S, { off: 0, front: 0, steer: 0, tilt: 0, rock: 0, buzz: 0, lift: 0 }); flat.value = 0;
-  if (sel >= 0) { const s = SIGNS[sel]; if (clock < s.run && !window.__hold) { clock = Math.min(s.run, clock + (REDUCED ? s.run : dt)); moved = true; } const e = smooth(0, 0.25, clock) * (1 - smooth(s.run - 0.7, s.run, clock)); s.act(clock, e); const away = 1 - smooth(0.05, 0.6, t); S.steer *= away; S.tilt *= away; flat.value *= away; }
+  if (SIGNS[sel]?.act) { const s = SIGNS[sel]; if (clock < s.run && !window.__hold) { clock = Math.min(s.run, clock + (REDUCED ? s.run : dt)); moved = true; } const e = smooth(0, 0.25, clock) * (1 - smooth(s.run - 0.7, s.run, clock)); s.act(clock, e); const away = 1 - smooth(0.05, 0.6, t); S.steer *= away; S.tilt *= away; flat.value *= away; }
   const u1 = u[1]; S.gear = STEPS(u1) * 1; S.off += u1 * 17; S.front -= u1 * 17 * 1.6 / 3.4 * 1.4;
   const dOff = S.off - keep.off, rc = L.rc; if (dOff > 0) S.rear -= dOff / rc; else S.rear -= dOff / rc * 0; if (Math.abs(S.rear) > 1e4) S.rear = 0;
   const k = smoother(0.0, 0.62, u[2]) * (t >= 1.98 ? 1 : 0) * 1 + 0, back = smoother(2.02, 2.9, t); const kn = t < 2 ? 0 : t > 2 ? 1 - back : k; arrange(clamp(kn)) && (moved = true);
@@ -179,30 +188,34 @@ function tick(dt) {
 }
 
 /* the page */
-const ul = $('.signs'), title = $('#title'), why = $('#why'), act = $('#act'), add = $('#add'), ticket = new Map(); const T0 = [title.textContent, why.textContent];
+const ul = $('.signs'), title = $('#title'), why = $('#why'), act = $('#act'), add = $('#add'), tell = $('#tell'), words = $('#words'), ticket = new Map(); const T0 = [title.textContent, why.textContent];
 ul.replaceChildren(); SIGNS.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button" aria-pressed="false">${s.say}</button>`; ul.append(li); s.btn = li.firstChild; s.btn.addEventListener('click', () => pick(sel === i ? -1 : i)); });
 function pick(i) {
-  sel = i; clock = i < 0 ? 1e3 : 0; stage.touch(); ul.classList.toggle('picked', i >= 0); document.documentElement.classList.toggle('picked', i >= 0); SIGNS.forEach((s, k) => s.btn.setAttribute('aria-pressed', String(k === i))); act.hidden = i < 0;
-  if (i < 0) { [title.textContent, why.textContent] = T0; } else { const s = SIGNS[i]; title.textContent = `${s.part}, $${s.cost}`; why.textContent = s.why; } label();
+  settle(); sel = i; clock = i < 0 ? 1e3 : 0; stage.touch(); ul.classList.toggle('picked', i >= 0); document.documentElement.classList.toggle('picked', i >= 0); SIGNS.forEach((s, k) => s.btn.setAttribute('aria-pressed', String(k === i))); act.hidden = i < 0;
+  if (i < 0) { [title.textContent, why.textContent] = T0; } else { const s = SIGNS[i]; title.textContent = s.cost ? `${s.part}, $${s.cost}` : s.part; why.textContent = s.why; } label();
+  const open = SIGNS[i] === TELL; tell.hidden = !open; $('.q').classList.toggle('telling', open); clearing(); if (open) words.focus();
 }
-const label = () => { const on = sel >= 0 && ticket.has(SIGNS[sel].id); add.textContent = on ? 'On your ticket' : 'Add to ticket'; add.setAttribute('aria-pressed', String(on)); const f = ticket.has('full'); $('#addfull').textContent = f ? 'On your ticket' : 'Add to ticket'; $('#addfull').setAttribute('aria-pressed', String(f)); };
+// a description that has been emptied comes off the ticket
+const said = () => words.value.trim(), settle = () => { if (ticket.has(TELL.id) && !said()) flip(TELL); };
+const label = () => { const on = sel >= 0 && ticket.has(SIGNS[sel].id); add.textContent = on ? 'On your ticket' : 'Add to ticket'; add.setAttribute('aria-pressed', String(on)); add.disabled = SIGNS[sel] === TELL && !on && !said(); const f = ticket.has('full'); $('#addfull').textContent = f ? 'On your ticket' : 'Add to ticket'; $('#addfull').setAttribute('aria-pressed', String(f)); };
 const flip = (j) => { ticket.has(j.id) ? ticket.delete(j.id) : ticket.set(j.id, j); render(); };
 add.addEventListener('click', () => flip(SIGNS[sel])); $('#addfull').addEventListener('click', () => flip(FULL)); $('#back').addEventListener('click', () => { const s = SIGNS[sel]; pick(-1); s?.btn.focus({ preventScroll: true }); });
+words.addEventListener('input', () => (ticket.has(TELL.id) ? render() : label())); words.addEventListener('change', settle);
 function render() {
-  const sum = [...ticket.values()].reduce((a, j) => a + j.cost, 0), n = ticket.size; $('#count').textContent = n ? `Your ticket: ${n} ${n === 1 ? 'job' : 'jobs'}, $${sum}` : 'Your ticket is empty';
-  $('#jobs').replaceChildren(...[...ticket.values()].map((j) => { const li = document.createElement('li'); li.innerHTML = `<span>${j.job}</span><b>$${j.cost}</b><button type="button" aria-label="Remove ${j.job}">Remove</button>`; li.lastChild.addEventListener('click', () => flip(j)); return li; }));
-  $('#none').hidden = n > 0; $('#sum').textContent = `$${sum}`; $('#print').disabled = !n; label();
+  const sum = [...ticket.values()].reduce((a, j) => a + (j.cost || 0), 0), n = ticket.size, open = ticket.has(TELL.id); $('#count').textContent = n ? `Your ticket: ${n} ${n === 1 ? 'job' : 'jobs'}${sum ? `, $${sum}${open ? '+' : ''}` : ''}` : 'Your ticket is empty';
+  $('#jobs').replaceChildren(...[...ticket.values()].map((j) => { const li = document.createElement('li'); li.innerHTML = `<span>${j.job}</span>${j.cost ? `<b>$${j.cost}</b>` : ''}<button type="button" aria-label="Remove ${j.job}">Remove</button>`; li.lastChild.addEventListener('click', () => flip(j)); if (j === TELL) { const p = document.createElement('p'); p.textContent = `In your words: “${said()}”`; li.className = 'told'; li.append(p); } return li; }));
+  $('#none').hidden = n > 0; $('#sum').textContent = `$${sum}`; $('#sumof').textContent = open ? 'Total so far' : 'Total'; $('#print').disabled = !n; label();
 }
 ['Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((d, i) => { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="day" value="${d}" ${i ? '' : 'checked'}><span>${d}</span>`; $('.days').append(l); });
 $('#print').addEventListener('click', () => print()); render();
 
 // point at the bike itself
 const pv = new V3(); let hot = -1;
-function probe(e) { if (track.t > 0.15) return -1; let k = -1, m = 1; SIGNS.forEach((s, i) => { pv.set(...s.at).project(stage.camera); const r = 0.075 * stage.w * (27 / Math.max(stage.pose.dist, 12)) ** 0.5, d = Math.hypot((pv.x * 0.5 + 0.5) * stage.w - e.clientX, (0.5 - pv.y * 0.5) * stage.h - e.clientY) / Math.max(r, 44); if (d < m) { m = d; k = i; } }); return k; }
+function probe(e) { if (track.t > 0.15 || SIGNS[sel] === TELL) return -1; let k = -1, m = 1; SIGNS.forEach((s, i) => { if (!s.at) return; pv.set(...s.at).project(stage.camera); const r = 0.075 * stage.w * (27 / Math.max(stage.pose.dist, 12)) ** 0.5, d = Math.hypot((pv.x * 0.5 + 0.5) * stage.w - e.clientX, (0.5 - pv.y * 0.5) * stage.h - e.clientY) / Math.max(r, 44); if (d < m) { m = d; k = i; } }); return k; }
 const free = (e) => !e.target.closest?.('a,button,input,label,.q');
 addEventListener('pointermove', (e) => { const k = stage.started && free(e) ? probe(e) : -1; if (k !== hot) { hot = k; SIGNS.forEach((s, i) => s.btn.classList.toggle('near', i === k)); document.body.style.cursor = k >= 0 ? 'pointer' : ''; } }, { passive: true });
 addEventListener('click', (e) => { if (!free(e)) return; const k = probe(e); if (k >= 0) pick(sel === k ? -1 : k); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && sel >= 0) $('#back').click(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing && sel >= 0) $('#back').click(); });
 
 build().then(() => {
   stage.updaters.push(tick); window.__goto = (v) => track.goto(v); window.__s = { stage, track, S, pick, SIGNS, flip, setClock: (v) => { clock = v; }, get sel() { return sel; } };
