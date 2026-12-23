@@ -34,6 +34,8 @@ stage.setKey({ color: 0xfff1dc, power: 3.1, dir: [-0.55, 0.9, 0.95], size: 0.10 
 /* materials */
 const std = (o) => new THREE.MeshPhysicalMaterial({ envMapIntensity: 1, ...o });
 const RAD = 'vec3(length(vOPos.xy)*46.,vOPos.z*46.,atan(vOPos.y,vOPos.x)*1.5)';
+// moving frames show single sky directions as hard ghost shadows, so the door skips them until samples can average
+const doorSky = { value: 1 };
 const M = {
   brass: tune(std({ color: new THREE.Color(0.86, 0.585, 0.225), metalness: 1, roughness: 0.23 }), { key: 'brass', grain: [9, 0.16], brush: { coord: RAD, amount: 0.10 } }),
   cut: tune(std({ color: new THREE.Color(1.0, 0.74, 0.32), metalness: 1, roughness: 0.34, envMapIntensity: 1.2 }), { key: 'cut', brush: { scale: [0, 54, 1.4], amount: 0.10 }, grain: [5, 0.10] }),
@@ -42,7 +44,7 @@ const M = {
   nickel: tune(std({ color: new THREE.Color(0.90, 0.885, 0.85), metalness: 1, roughness: 0.27 }), { key: 'nickel', brush: { scale: [0, 60, 2.0], amount: 0.045 }, grain: [5, 0.05] }),
   steel: tune(std({ color: new THREE.Color(0.62, 0.63, 0.66), metalness: 1, roughness: 0.24 }), { key: 'steel', grain: [12, 0.12] }),
   pin: tune(std({ color: new THREE.Color(0.035, 0.12, 0.62), metalness: 0.75, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.12 }), { key: 'pin', grain: [12, 0.1] }),
-  paint: tune(std({ color: PAINT, roughness: 0.62, clearcoat: 0.10, clearcoatRoughness: 0.42, envMapIntensity: 0.86 }), { key: 'paint', brush: { scale: [2.6, 0.5, 2.6], amount: 0.035 }, grain: [1.2, 0.12], specOcc: 0.8 }),
+  paint: tune(std({ color: PAINT, roughness: 0.62, clearcoat: 0.10, clearcoatRoughness: 0.42, envMapIntensity: 0.86 }), { key: 'paint', uniforms: { uSkyAmt: doorSky }, brush: { scale: [2.6, 0.5, 2.6], amount: 0.035 }, grain: [1.2, 0.12], specOcc: 0.8 }),
   wall: tune(std({ color: PAINT, roughness: 0.86, envMapIntensity: 0.9 }), { key: 'wall', brush: { scale: [1.6, 1.6, 1.6], amount: 0.12 }, specOcc: 0.8 }),
   timber: tune(std({ color: new THREE.Color(0.55, 0.36, 0.19), roughness: 0.72 }), { key: 'timber', specOcc: 1,
     color: `{ float n=fbm(vec3(vOPos.z*1.1,vOPos.y*.10,3.)); float g=sin((vOPos.z*2.3+n*7.)*3.1)*.5+.5; float f=fbm(vec3(vOPos.z*26.,vOPos.y*1.1,1.));
@@ -120,6 +122,7 @@ const tallShift = [[-0.03, 0.17, 1.75], [0.05, 0.14, 2.2], [0.12, 0.14, 2.3], [0
 const poses = () => { const a = stage.aspect, k = smooth(1.35, 0.75, a); return wide.map((p, i) => ({ ...p, sx: mix(p.sx, tallShift[i][0], k), sy: mix(p.sy, tallShift[i][1], k), dist: p.dist * mix(a < 1.35 ? 1 : 1, tallShift[i][2], k) })); };
 
 const track = new Track(); const out = { target: new THREE.Vector3() }; let list = poses(); stage.onresize = () => { list = poses(); };
+stage.prerender = (i) => { doorSky.value = i < 8 ? smooth(1, 1.3, track.t) : 1; };
 const st = { turn: 0, wantTurn: 0, wob: 0, bench: 0 }; const cv = new THREE.Vector3();
 let lastCuts = '', benchTurn = 0, benchWant = 0, jig = 0;
 
