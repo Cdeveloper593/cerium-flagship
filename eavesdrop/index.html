@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eavesdrop Roofing. Rain finds the gap first.</title>
+<meta name="description" content="Slate, tile and flat roofs, repaired and relaid. Stop the rain, lift the roof apart and follow a leak from the slipped slate to the saucepan.">
+<meta name="theme-color" content="#36444b">
+<link rel="icon" href="../favicon-eavesdrop.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/src/eavesdrop/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="mark" href="#top">Eavesdrop</a>
+  <nav aria-label="Main"><button class="lnk live" type="button" id="sound" aria-pressed="false">Hear the rain</button><a class="lnk" href="#prices">Prices</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" data-beat="rain">
+    <h1 class="sky">Rain finds the gap first.</h1>
+    <div class="low">
+      <p>We find it second. Slate, tile and flat roofs, repaired and relaid.</p>
+      <div class="acts"><button class="lnk live" type="button" id="stop" aria-pressed="false">Stop the rain</button><a class="btn" href="tel:+15550163">Call 555-0163</a></div>
+    </div>
+  </section>
+
+  <section class="tall" data-beat="slow">
+    <div class="pin head">
+      <h2 class="sky">Slow it right down.</h2>
+      <p>Every drop that lands on a roof goes looking for a way in. Nearly all of them run off. It only takes one.</p>
+    </div>
+  </section>
+
+  <section class="tall lift" data-beat="layers">
+    <div class="pin foot">
+      <h2>Five layers between you and it.</h2>
+      <ol class="layers">
+        <li data-l="slate"><b>Slate</b> <span>sheds the rain</span></li>
+        <li data-l="batten"><b>Battens</b> <span>hold the slates</span></li>
+        <li data-l="membrane"><b>Membrane</b> <span>catches what gets past</span></li>
+        <li data-l="wool"><b>Wool</b> <span>keeps the heat in</span></li>
+        <li data-l="rafter"><b>Rafters</b> <span>carry the lot</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tall leak" data-beat="leak">
+    <div class="pin foot">
+      <h2>The drip is never under the hole.</h2>
+      <p>In at a slipped slate, along a batten, down a nail, off a rafter and into the saucepan, <span id="far">well over a metre</span> from where it started. We trace it before we lift a thing.</p>
+    </div>
+  </section>
+
+  <section class="prices" id="prices" data-beat="close">
+    <div class="list">
+      <h2>Then we close it up.</h2>
+      <dl>
+        <div><dt>Leak traced and quoted</dt><dd>Free</dd></div>
+        <div><dt>Slipped slates, up to five</dt><dd>$180</dd></div>
+        <div><dt>Gutters cleared and flushed</dt><dd>$95</dd></div>
+        <div><dt>Chimney flashing renewed</dt><dd>$420</dd></div>
+        <div><dt>New slate roof, per square metre</dt><dd>$210</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="end" id="call" data-beat="clear">
+    <h2>And then it’s just weather.</h2>
+    <div class="low">
+      <footer><p>Eavesdrop Roofing, 31 Tanner’s Row. Phones open at seven, wet or dry.</p><p>A demonstration site by Cerium. The firm, number, address and prices are made up.</p></footer>
+      <div class="acts"><a class="btn" href="tel:+15550163">Call 555-0163</a></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/eavesdrop/main.js"></script>
+</body>
+</html>
