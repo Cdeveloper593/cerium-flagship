@@ -1,0 +1,12 @@
+node_modules
+dist
+tools/.venv
+tools/shots
+tools/out
+*.blend
+*.blend1
+.hallmark
+showcase-film/
+tools/shots/
+tools/out/
+__pycache__/
